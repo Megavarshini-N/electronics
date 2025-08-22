@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
+    <meta name="description" content="Predict wine quality with advanced AI. Enter wine attributes to get accurate quality scores for red and white wines." />
+    <meta name="keywords" content="wine quality, prediction, AI, wine analysis" />
+    <meta name="author" content="Wine Predictor Team" />
+    <title>Wine Quality Prediction</title>
+    <link rel="icon" type="image/x-icon" href="static/winecute.png" />
+    <script src="https://use.fontawesome.com/releases/v5.15.3/js/all.js" crossorigin="anonymous"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Open+Sans:wght@300;400;600&family=Merriweather:wght@300;400;700&display=swap" rel="stylesheet">
+
+    <style>
+        html { scroll-behavior: smooth; }
+        body {
+            font-family: 'Open Sans', sans-serif;
+            background-color: #fdfaf7;
+            color: #3b1f1d;
+            margin: 0;
+            line-height: 1.7;
+        }
+        /* Navbar */
+        #mainNav {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            padding: 1.2rem 0;
+            background: linear-gradient(to bottom, rgba(59,31,29,0.9), rgba(59,31,29,0.7));
+            transition: all 0.4s ease;
+            z-index: 1000;
+        }
+        #mainNav.scrolled {
+            background: linear-gradient(to bottom, #3b1f1d, #4a2c2a);
+            padding: 0.8rem 0;
+            box-shadow: 0 6px 16px rgba(0,0,0,0.4);
+        }
+        .navbar-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 1280px;
+            margin: auto;
+            padding: 0 40px;
+        }
+        .navbar-brand {
+            font-family: 'Playfair Display', serif;
+            font-size: 2rem;
+            font-weight: 700;
+            color: #b8860b;
+            text-decoration: none;
+            transition: all 0.3s ease;
+        }
+        #mainNav.scrolled .navbar-brand {
+            font-size: 1.7rem;
+        }
+        #navTitle {
+            display: none;
+            color: #f8e8d8;
+            font-family: 'Merriweather', serif;
+            font-size: 1.8rem;
+            font-weight: 400;
+        }
+        #mainNav.scrolled #navTitle {
+            display: block;
+            text-align: center;
+            margin: auto;
+        }
+        #mainNav ul {
+            display: flex;
+            list-style: none;
+            margin: 0;
+            gap: 2.5rem;
+        }
+        #mainNav ul li a {
+            color: #f8e8d8;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 1.1rem;
+            padding: 10px 15px;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+        }
+        #mainNav ul li a:hover,
+        #mainNav ul li a.active {
+            background: #b8860b;
+            color: #3b1f1d;
+            transform: scale(1.05);
+        }
+        .hamburger {
+            display: none;
+            font-size: 1.8rem;
+            color: #f8e8d8;
+            cursor: pointer;
+        }
+        @media (max-width: 768px) {
+            #mainNav ul {
+                display: none;
+                flex-direction: column;
+                position: absolute;
+                top: 100%;
+                left: 0;
+                width: 100%;
+                background: #3b1f1d;
+                padding: 1rem 0;
+            }
+            #mainNav ul.active {
+                display: flex;
+            }
+            .hamburger {
+                display: block;
+            }
+        }
+        /* Header */
+        .masthead {
+            height: 90vh;
+            background: linear-gradient(rgba(59,31,29,0.6), rgba(59,31,29,0.6)),
+                        url('static/winecute.png') center/cover no-repeat fixed;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            text-align: center;
+            color: #fff;
+        }
+        .masthead h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 4rem;
+            margin: 0;
+            letter-spacing: 2px;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+        }
+        .masthead .subheading {
+            font-family: 'Merriweather', serif;
+            font-size: 1.6rem;
+            color: #f8e8d8;
+            margin-top: 1rem;
+            font-weight: 300;
+        }
+        .masthead .cta-button {
+            margin-top: 2rem;
+            padding: 1rem 2.5rem;
+            background: linear-gradient(to right, #b8860b, #d4a017);
+            color: #3b1f1d;
+            border-radius: 10px;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 1.2rem;
+            transition: all 0.3s ease;
+        }
+        .masthead .cta-button:hover {
+            background: linear-gradient(to right, #d4a017, #e6b800);
+            transform: scale(1.05);
+        }
+        /* Section Styling */
+        section {
+            max-width: 1280px;
+            margin: auto;
+            padding: 7rem 40px;
+            opacity: 0;
+            transform: translateY(40px);
+            transition: opacity 1s ease, transform 1s ease;
+        }
+        section.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        section h2 {
+            font-family: 'Playfair Display', serif;
+            font-size: 3rem;
+            color: #3b1f1d;
+            text-align: center;
+            margin-bottom: 2.5rem;
+        }
+        /* About Section */
+        .about-points {
+            list-style: none;
+            padding: 0;
+            max-width: 1000px;
+            margin: auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+        }
+        .about-points li {
+            background: #fff8f3;
+            padding: 2rem;
+            border-left: 8px solid #b8860b;
+            border-radius: 12px;
+            font-size: 1.2rem;
+            box-shadow: 0 6px 15px rgba(0,0,0,0.15);
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        .about-points li i {
+            color: #b8860b;
+            font-size: 1.5rem;
+        }
+        .about-points li:hover {
+            transform: translateY(-12px);
+            box-shadow: 0 12px 30px rgba(0,0,0,0.25);
+        }
+        /* Form Section */
+        .form-v9-content {
+            background: rgba(255,255,255,0.99);
+            border-radius: 25px;
+            box-shadow: 0 12px 40px rgba(0,0,0,0.3);
+            padding: 3.5rem;
+        }
+        .form-detail h2 {
+            font-family: 'Playfair Display', serif;
+            color: #3b1f1d;
+            text-align: center;
+            margin-bottom: 2.5rem;
+            font-size: 2.5rem;
+        }
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+        }
+        .form-group {
+            position: relative;
+        }
+        .form-group label {
+            font-family: 'Merriweather', serif;
+            font-weight: 600;
+            margin-bottom: 0.6rem;
+            display: block;
+            color: #3b1f1d;
+        }
+        .input-text {
+            border: 2px solid #b8860b;
+            border-radius: 12px;
+            padding: 0.8rem;
+            width: 100%;
+            font-size: 1.1rem;
+            transition: all 0.3s ease;
+            background: #fff;
+        }
+        .input-text:focus {
+            border-color: #3b1f1d;
+            outline: none;
+            box-shadow: 0 0 8px rgba(59,31,29,0.2);
+        }
+        .input-text:invalid:focus {
+            border-color: #c0392b;
+        }
+        .input-text::placeholder {
+            color: #a68a64;
+            font-style: italic;
+        }
+        .form-row-last {
+            text-align: center;
+            margin-top: 3rem;
+        }
+        .register {
+            background: linear-gradient(to right, #3b1f1d, #4a2c2a);
+            color: #f8e8d8;
+            padding: 1.2rem 3.5rem;
+            border-radius: 12px;
+            border: none;
+            font-family: 'Merriweather', serif;
+            font-weight: 600;
+            font-size: 1.2rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .register:hover {
+            background: linear-gradient(to right, #b8860b, #d4a017);
+            color: #3b1f1d;
+            transform: scale(1.05);
+        }
+        .register:disabled {
+            background: #a68a64;
+            cursor: not-allowed;
+            transform: none;
+        }
+        /* Footer */
+        footer {
+            background: linear-gradient(to bottom, #3b1f1d, #4a2c2a);
+            padding: 3rem 0;
+            margin-top: 5rem;
+            text-align: center;
+            color: #f8e8d8;
+        }
+        .footer-container {
+            max-width: 1280px;
+            margin: auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            padding: 0 40px;
+        }
+        .footer-social a {
+            margin: 0 1rem;
+            transition: transform 0.3s ease;
+        }
+        .footer-social a:hover {
+            transform: scale(1.2);
+        }
+        .footer-social .fa-stack-2x {
+            color: #b8860b;
+        }
+        .footer-social .fa-inverse {
+            color: #fff;
+        }
+        .footer-text {
+            font-family: 'Merriweather', serif;
+            font-size: 1rem;
+        }
+        @media (max-width: 768px) {
+            .footer-container {
+                flex-direction: column;
+                gap: 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<!-- Navbar -->
+<nav id="mainNav" role="navigation" aria-label="Main navigation">
+    <div class="navbar-container">
+        <a class="navbar-brand" href="#home">Wine Predictor</a>
+        <span id="navTitle">Wine Quality Prediction</span>
+        <div class="hamburger" aria-label="Toggle menu" onclick="toggleMenu()">
+            <i class="fas fa-bars"></i>
+        </div>
+        <ul id="navLinks">
+            <li><a class="active" href="#home">Home</a></li>
+            <li><a href="#about">About</a></li>
+            <li><a href="#predict">Predict</a></li>
+        </ul>
+    </div>
+</nav>
+
+<!-- Header -->
+<div class="masthead" id="home" role="banner">
+    <h1>Wine Quality Prediction</h1>
+    <span class="subheading">Refined Accuracy for Your Perfect Glass</span>
+    <a href="#predict" class="cta-button">Predict Now</a>
+</div>
+
+<!-- About Section -->
+<section id="about" aria-labelledby="about-heading">
+    <h2 id="about-heading">About Our Wine Predictor</h2>
+    <ul class="about-points">
+        <li><i class="fas fa-star"></i> Best-in-class wine predictor with high accuracy for all wine varieties.</li>
+        <li><i class="fas fa-wine-glass-alt"></i> Supports both red and white wine quality analysis.</li>
+        <li><i class="fas fa-brain"></i> Powered by advanced AI models trained on global wine datasets.</li>
+        <li><i class="fas fa-user-friendly"></i> Easy-to-use interface designed for professionals and enthusiasts alike.</li>
+    </ul>
+</section>
+
+<!-- Predict Section -->
+<section id="predict" aria-labelledby="predict-heading">
+    <div class="form-v9-content">
+        <form class="form-detail" action="/predict" method="post" onsubmit="disableButton(this)">
+            <h2 id="predict-heading">Enter Wine Details</h2>
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="fixed_acidity">Fixed Acidity:</label>
+                    <input type="number" step="any" name="fixed_acidity" id="fixed_acidity" class="input-text" placeholder="e.g., 7.4" required>
+                </div>
+                <div class="form-group">
+                    <label for="volatile_acidity">Volatile Acidity:</label>
+                    <input type="number" step="any" name="volatile_acidity" id="volatile_acidity" class="input-text" placeholder="e.g., 0.7" required>
+                </div>
+                <div class="form-group">
+                    <label for="citric_acid">Citric Acid:</label>
+                    <input type="number" step="any" name="citric_acid" id="citric_acid" class="input-text" placeholder="e.g., 0.0" required>
+                </div>
+                <div class="form-group">
+                    <label for="residual_sugar">Residual Sugar:</label>
+                    <input type="number" step="any" name="residual_sugar" id="residual_sugar" class="input-text" placeholder="e.g., 1.9" required>
+                </div>
+                <div class="form-group">
+                    <label for="chlorides">Chlorides:</label>
+                    <input type="number" step="any" name="chlorides" id="chlorides" class="input-text" placeholder="e.g., 0.076" required>
+                </div>
+                <div class="form-group">
+                    <label for="free_sulfur_dioxide">Free Sulfur Dioxide:</label>
+                    <input type="number" step="any" name="free_sulfur_dioxide" id="free_sulfur_dioxide" class="input-text" placeholder="e.g., 11.0" required>
+                </div>
+                <div class="form-group">
+                    <label for="total_sulfur_dioxide">Total Sulfur Dioxide:</label>
+                    <input type="number" step="any" name="total_sulfur_dioxide" id="total_sulfur_dioxide" class="input-text" placeholder="e.g., 34.0" required>
+                </div>
+                <div class="form-group">
+                    <label for="density">Density:</label>
+                    <input type="number" step="any" name="density" id="density" class="input-text" placeholder="e.g., 0.9978" required>
+                </div>
+                <div class="form-group">
+                    <label for="pH">pH:</label>
+                    <input type="number" step="any" name="pH" id="pH" class="input-text" placeholder="e.g., 3.51" required>
+                </div>
+                <div class="form-group">
+                    <label for="sulphates">Sulphates:</label>
+                    <input type="number" step="any" name="sulphates" id="sulphates" class="input-text" placeholder="e.g., 0.56" required>
+                </div>
+                <div class="form-group">
+                    <label for="alcohol">Alcohol:</label>
+                    <input type="number" step="any" name="alcohol" id="alcohol" class="input-text" placeholder="e.g., 9.4" required>
+                </div>
+            </div>
+            <div class="form-row-last">
+                <input type="submit" class="register" value="Predict" aria-label="Submit prediction">
+            </div>
+        </form>
+    </div>
+</section>
+
+<!-- Footer -->
+<footer role="contentinfo">
+    <div class="footer-container">
+        <div class="footer-text">
+            &copy; 2025 Wine Predictor. All rights reserved.
+        </div>
+        <div class="footer-social">
+            <a href="#" aria-label="LinkedIn"><span class="fa-stack fa-lg"><i class="fas fa-circle fa-stack-2x"></i><i class="fab fa-linkedin fa-stack-1x fa-inverse"></i></span></a>
+            <a href="#" aria-label="GitHub"><span class="fa-stack fa-lg"><i class="fas fa-circle fa-stack-2x"></i><i class="fab fa-github fa-stack-1x fa-inverse"></i></span></a>
+        </div>
+    </div>
+</footer>
+
+<!-- Scripts -->
+<script>
+    // Navbar Scroll Effect
+    window.addEventListener('scroll', function() {
+        const nav = document.getElementById('mainNav');
+        if (window.scrollY > 80) {
+            nav.classList.add('scrolled');
+        } else {
+            nav.classList.remove('scrolled');
+        }
+    });
+
+    // Section Visibility Animation
+    const sections = document.querySelectorAll("section, .masthead");
+    const navLinks = document.querySelectorAll("#mainNav ul li a");
+    function checkVisibility() {
+        sections.forEach(section => {
+            const sectionTop = section.getBoundingClientRect().top;
+            if (sectionTop < window.innerHeight - 150) {
+                section.classList.add('visible');
+            }
+        });
+    }
+    window.addEventListener('scroll', checkVisibility);
+    window.addEventListener('load', checkVisibility);
+
+    // Active Nav Link Highlight
+    window.addEventListener('scroll', () => {
+        let current = "";
+        sections.forEach(section => {
+            const sectionTop = section.offsetTop - 250;
+            if (scrollY >= sectionTop) {
+                current = section.getAttribute("id");
+            }
+        });
+        navLinks.forEach(link => {
+            link.classList.remove("active");
+            if (link.getAttribute("href").includes(current)) {
+                link.classList.add("active");
+            }
+        });
+    });
+
+    // Hamburger Menu Toggle
+    function toggleMenu() {
+        const navLinks = document.getElementById('navLinks');
+        navLinks.classList.toggle('active');
+    }
+
+    // Disable Submit Button on Form Submission
+    function disableButton(form) {
+        const button = form.querySelector('.register');
+        button.disabled = true;
+        button.value = 'Predicting...';
+    }
+</script>
+</body>
+</html>

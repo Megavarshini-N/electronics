@@ -1,0 +1,19 @@
+mlflow==3.2.0             # Upgraded from 2.2.2 — verify compatibility manually
+pandas==2.2.3             # Supports both standard & free-threaded Python 3.13
+numpy==2.2.0              # Officially supports Python 3.13
+scikit-learn             # latest version (1.4.2 may work; upgrade if needed)
+matplotlib               # latest version
+python-box               # latest version
+pyYAML                   # latest version
+types-pyYAML             # latest version
+tqdm                     # latest version
+ensure                   # latest version
+joblib                   # latest version
+Flask                    # latest version
+Flask-Cors               # latest version
+tzdata                   # latest version
+pytz                     # latest version
+pyarrow                  # latest version
+notebook                 # latest version
+-e .
+

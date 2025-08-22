@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
+    <meta name="description" content="View the predicted quality of your wine based on input attributes." />
+    <meta name="keywords" content="wine quality, prediction, AI, wine analysis" />
+    <meta name="author" content="Wine Predictor Team" />
+    <title>Prediction Result</title>
+    <link rel="icon" type="image/x-icon" href="static/assets/favicon.ico" />
+    <script src="https://use.fontawesome.com/releases/v5.15.3/js/all.js" crossorigin="anonymous"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Open+Sans:wght@300;400;600&family=Merriweather:wght@300;400;700&display=swap" rel="stylesheet">
+
+    <style>
+        html { scroll-behavior: smooth; }
+        body {
+            font-family: 'Open Sans', sans-serif;
+            background-color: #fdfaf7;
+            color: #3b1f1d;
+            margin: 0;
+            line-height: 1.7;
+        }
+        /* Navbar */
+        #mainNav {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            padding: 1.2rem 0;
+            background: linear-gradient(to bottom, #3b1f1d, #4a2c2a);
+            box-shadow: 0 6px 16px rgba(0,0,0,0.4);
+            z-index: 1000;
+        }
+        .navbar-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 1280px;
+            margin: auto;
+            padding: 0 40px;
+        }
+        .navbar-brand {
+            font-family: 'Playfair Display', serif;
+            font-size: 2rem;
+            font-weight: 700;
+            color: #b8860b;
+            text-decoration: none;
+        }
+        #navTitle {
+            color: #f8e8d8;
+            font-family: 'Merriweather', serif;
+            font-size: 1.8rem;
+            font-weight: 400;
+            text-align: center;
+            margin: auto;
+        }
+        #mainNav ul {
+            display: flex;
+            list-style: none;
+            margin: 0;
+            gap: 2.5rem;
+        }
+        #mainNav ul li a {
+            color: #f8e8d8;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 1.1rem;
+            padding: 10px 15px;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+        }
+        #mainNav ul li a:hover,
+        #mainNav ul li a.active {
+            background: #b8860b;
+            color: #3b1f1d;
+            transform: scale(1.05);
+        }
+        .hamburger {
+            display: none;
+            font-size: 1.8rem;
+            color: #f8e8d8;
+            cursor: pointer;
+        }
+        @media (max-width: 768px) {
+            #mainNav ul {
+                display: none;
+                flex-direction: column;
+                position: absolute;
+                top: 100%;
+                left: 0;
+                width: 100%;
+                background: #3b1f1d;
+                padding: 1rem 0;
+            }
+            #mainNav ul.active {
+                display: flex;
+            }
+            .hamburger {
+                display: block;
+            }
+        }
+        /* Result Section */
+        .result-section {
+            max-width: 1280px;
+            margin: auto;
+            padding: 8rem 40px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 80vh;
+        }
+        .result-box {
+            background: rgba(255,255,255,0.99);
+            border-radius: 25px;
+            box-shadow: 0 12px 40px rgba(0,0,0,0.3);
+            padding: 3.5rem;
+            text-align: center;
+            max-width: 700px;
+            width: 100%;
+        }
+        .result-box h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 3rem;
+            color: #3b1f1d;
+            margin-bottom: 2rem;
+            letter-spacing: 1px;
+        }
+        .prediction-value {
+            font-family: 'Merriweather', serif;
+            font-size: 3.5rem;
+            font-weight: 700;
+            color: #b8860b;
+            margin: 1.5rem 0;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+        .predict-again {
+            display: inline-block;
+            margin-top: 2.5rem;
+            padding: 1.2rem 3.5rem;
+            background: linear-gradient(to right, #3b1f1d, #4a2c2a);
+            color: #f8e8d8;
+            border-radius: 12px;
+            text-decoration: none;
+            font-family: 'Merriweather', serif;
+            font-weight: 600;
+            font-size: 1.2rem;
+            transition: all 0.3s ease;
+        }
+        .predict-again:hover {
+            background: linear-gradient(to right, #b8860b, #d4a017);
+            color: #3b1f1d;
+            transform: scale(1.05);
+        }
+        /* Footer */
+        footer {
+            background: linear-gradient(to bottom, #3b1f1d, #4a2c2a);
+            padding: 3rem 0;
+            text-align: center;
+            color: #f8e8d8;
+        }
+        .footer-container {
+            max-width: 1280px;
+            margin: auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            padding: 0 40px;
+        }
+        .footer-social a {
+            margin: 0 1rem;
+            transition: transform 0.3s ease;
+        }
+        .footer-social a:hover {
+            transform: scale(1.2);
+        }
+        .footer-social .fa-stack-2x {
+            color: #b8860b;
+        }
+        .footer-social .fa-inverse {
+            color: #fff;
+        }
+        .footer-text {
+            font-family: 'Merriweather', serif;
+            font-size: 1rem;
+        }
+        @media (max-width: 768px) {
+            .footer-container {
+                flex-direction: column;
+                gap: 1.5rem;
+            }
+            .result-box {
+                padding: 2rem;
+            }
+            .result-box h1 {
+                font-size: 2.5rem;
+            }
+            .prediction-value {
+                font-size: 2.8rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<!-- Navbar -->
+<nav id="mainNav" role="navigation" aria-label="Main navigation">
+    <div class="navbar-container">
+        <a class="navbar-brand" href="/">Wine Predictor</a>
+        <span id="navTitle">Wine Quality Prediction</span>
+        <div class="hamburger" aria-label="Toggle menu" onclick="toggleMenu()">
+            <i class="fas fa-bars"></i>
+        </div>
+        <ul id="navLinks">
+            <li><a href="/">Home</a></li>
+            <li><a href="/#about">About</a></li>
+            <li><a href="/#predict">Predict</a></li>
+        </ul>
+    </div>
+</nav>
+
+<!-- Result Section -->
+<section class="result-section" aria-labelledby="result-heading">
+    <div class="result-box">
+        <h1 id="result-heading">Predicted Wine Quality</h1>
+        <div class="prediction-value">{{ prediction }}</div>
+        <a href="/" class="predict-again" aria-label="Predict another wine quality">Predict Again</a>
+    </div>
+</section>
+
+<!-- Footer -->
+<footer role="contentinfo">
+    <div class="footer-container">
+        <div class="footer-text">
+            &copy; 2025 Wine Predictor. All rights reserved.
+        </div>
+        <div class="footer-social">
+            <a href="#" aria-label="LinkedIn"><span class="fa-stack fa-lg"><i class="fas fa-circle fa-stack-2x"></i><i class="fab fa-linkedin fa-stack-1x fa-inverse"></i></span></a>
+            <a href="#" aria-label="GitHub"><span class="fa-stack fa-lg"><i class="fas fa-circle fa-stack-2x"></i><i class="fab fa-github fa-stack-1x fa-inverse"></i></span></a>
+        </div>
+    </div>
+</footer>
+
+<!-- Scripts -->
+<script>
+    // Hamburger Menu Toggle
+    function toggleMenu() {
+        const navLinks = document.getElementById('navLinks');
+        navLinks.classList.toggle('active');
+    }
+</script>
+</body>
+</html>
